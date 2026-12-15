@@ -1,27 +1,29 @@
-def polynomial_hash(str):
+def solution(n, edges, start):
 
-    p = 31
-    m = 1_000_000_007
-    hash_value = 0
-    for char in str:
-        hash_value = (hash_value * p + ord(char)) % m
-    return hash_value
+    INF = int(1e9)
+    graph = [[] for i in range(n)]
+    
+    for edge in edges:
+        a, b, cost = edge
+        graph[a].append((b, cost))
 
-def solution(string_list, query_list):
-    hash_list = [polynomial_hash(str) for str in string_list]
+    distance = [INF] * n
+    distance[start] = 0
 
-    result = []
-    for query in query_list:
-        query_hash = polynomial_hash(query)
-        if query_hash in hash_list:
-            result.append(True)
-        else:
-            result.append(False)
+    for i in range(n-1):
+        for a in range(n):
+            for b, cost in graph[a]:
+                if distance[a] == INF:
+                    continue
+                distance[b] = min(distance[b], distance[a] + cost)
 
-    return result
+    for a in range(n):
+        for b, cost in graph[a]:
+            if distance[a] + cost < distance[b]:
+                return -1
+
+    return distance
 
 
-string_list = ['apple', 'banana', 'cherry']
-query_list = ['banana', 'kiwi', 'melon', 'apple']
-
-print(solution(string_list, query_list))
+edges = [[0, 1, 4],[0,2,3],[0,4,-6],[1,3,5],[2,1,2],[3,0,7],[3,2,4],[4,2,2]]
+print(solution(5, edges, 0))
